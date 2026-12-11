@@ -274,7 +274,7 @@ func startAgent() {
 			"--endpoint", endpoint,
 			"--token", token,
 			"-i", "3",
-			"--info-report-interval", "5",
+			"--info-report-interval", "2",
 			"--disable-auto-update",
 			"--disable-web-ssh",
 			"--prefer-ip-version", "4",

@@ -212,6 +212,9 @@ func statusJSON(w http.ResponseWriter, r *http.Request) {
 		}(t)
 	}
 	wg.Wait()
+	agentMu.Lock()
+	hb := map[string]any{"state": agentState, "pid": agentPid, "restarts": agentBoot}
+	agentMu.Unlock()
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	json.NewEncoder(w).Encode(map[string]any{
@@ -220,6 +223,7 @@ func statusJSON(w http.ResponseWriter, r *http.Request) {
 		"goroutines": runtime.NumGoroutine(),
 		"heap_mb":    float64(m.HeapAlloc) / (1 << 20),
 		"checks":     out,
+		"host":       hb,
 	})
 }
 

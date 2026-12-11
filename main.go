@@ -266,14 +266,19 @@ func startAgent() {
 	}
 	alog("starting")
 	for {
-		cmd := exec.Command(path,
+		args := []string{
 			"--endpoint", endpoint,
 			"--token", token,
 			"-i", "3",
 			"--info-report-interval", "5",
 			"--disable-auto-update",
+			"--disable-web-ssh",
 			"--prefer-ip-version", "4",
-		)
+		}
+		if ip := os.Getenv("HB_IP"); ip != "" {
+			args = append(args, "--custom-ipv4", ip)
+		}
+		cmd := exec.Command(path, args...)
 		stdout, _ := cmd.StdoutPipe()
 		stderr, _ := cmd.StderrPipe()
 		if err := cmd.Start(); err != nil {

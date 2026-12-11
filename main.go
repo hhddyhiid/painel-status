@@ -184,6 +184,18 @@ func main() {
 	}
 }
 
+// hostState reports the collector status in plain words.
+func hostState() string {
+	switch {
+	case agentState == "running" || strings.HasPrefix(agentState, "out "):
+		return "running"
+	case agentState == "off" || agentState == "not configured":
+		return "off"
+	default:
+		return "starting"
+	}
+}
+
 func statusJSON(w http.ResponseWriter, r *http.Request) {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
@@ -213,13 +225,13 @@ func statusJSON(w http.ResponseWriter, r *http.Request) {
 	}
 	wg.Wait()
 	agentMu.Lock()
-	hb := map[string]any{"state": agentState, "pid": agentPid, "restarts": agentBoot}
+	hb := map[string]any{"state": hostState(), "restarts": agentBoot}
 	agentMu.Unlock()
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	json.NewEncoder(w).Encode(map[string]any{
 		"status": "ok", "version": buildVersion,
-		"uptime_s": int(time.Since(started).Seconds()),
+		"uptime_s":   int(time.Since(started).Seconds()),
 		"goroutines": runtime.NumGoroutine(),
 		"heap_mb":    float64(m.HeapAlloc) / (1 << 20),
 		"checks":     out,
